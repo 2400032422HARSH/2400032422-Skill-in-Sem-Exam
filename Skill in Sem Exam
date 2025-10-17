@@ -1,0 +1,53 @@
+
+import React, { useState } from 'react';
+
+const SortableTable = () => {
+  const employees = [
+    { name: 'John Doe', department: 'Engineering', salary: 75000 },
+    { name: 'Jane Smith', department: 'Marketing', salary: 65000 },
+    { name: 'Bob Johnson', department: 'Engineering', salary: 80000 },
+    { name: 'Alice Brown', department: 'HR', salary: 55000 },
+  ];
+
+  const [data, setData] = useState(employees);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
+
+  const handleSort = (key) => {
+    const direction = sortConfig.key === key && sortConfig.direction === 'asc' ? 'desc' : 'asc';
+    setSortConfig({ key, direction });
+    setData([...data].sort((a, b) => {
+      let [aVal, bVal] = [a[key], b[key]];
+      if (typeof aVal === 'string') [aVal, bVal] = [aVal.toLowerCase(), bVal.toLowerCase()];
+      return direction === 'asc' ? aVal < bVal ? -1 : 1 : aVal > bVal ? -1 : 1;
+    }));
+  };
+
+  return (
+    <table style={{ borderCollapse: 'collapse', width: '100%', border: '1px solid #000' }}>
+      <thead>
+        <tr>
+          {['name', 'department', 'salary'].map(key => (
+            <th
+              key={key}
+              onClick={() => handleSort(key)}
+              style={{ border: '1px solid #000', padding: '8px', cursor: 'pointer', background: '#d3d3d3' }}
+            >
+              {key.charAt(0).toUpperCase() + key.slice(1)}{sortConfig.key === key ? (sortConfig.direction === 'asc' ? ' ↑' : ' ↓') : ''}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((emp, index) => (
+          <tr key={index} style={{ backgroundColor: index % 2 ? '#f2f2f2' : '#fff' }}>
+            <td style={{ border: '1px solid #000', padding: '8px' }}>{emp.name}</td>
+            <td style={{ border: '1px solid #000', padding: '8px' }}>{emp.department}</td>
+            <td style={{ border: '1px solid #000', padding: '8px' }}>${emp.salary}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+};
+
+export default SortableTable;
